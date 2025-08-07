@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Coffee Haven</title>
+  <style>
+    :root {
+      --primary: #6f4e37;
+      --accent: #8b5c3e;
+      --background: #fdf6f0;
+      --card: #ffffff;
+      --text: #4b2e2e;
+      --highlight: #fff8f0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--background);
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+    }
+
+    header {
+      background-color: var(--primary);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+
+    header p {
+      margin-top: 10px;
+      font-size: 1.2em;
+      font-style: italic;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px;
+      padding: 40px;
+    }
+
+    .menu, .cart, .checkout {
+      background: var(--card);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .menu:hover, .cart:hover, .checkout:hover {
+      transform: translateY(-3px);
+    }
+
+    h2 {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .category h3 {
+      margin-top: 20px;
+      color: var(--accent);
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+      background-color: var(--accent);
+    }
+
+    input[type="number"], input[type="text"], input[type="email"], select {
+      padding: 6px;
+      margin-left: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    .total {
+      font-weight: bold;
+      margin-top: 20px;
+      font-size: 1.2em;
+      text-align: right;
+    }
+
+    form .item {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    form .item label {
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .receipt {
+      background: var(--highlight);
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      border: 1px dashed var(--primary);
+      font-size: 0.95em;
+    }
+
+    .receipt h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 2em;
+      }
+
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Coffee Haven ☕</h1>
+    <p>Find your perfect brew</p>
+  </header>
+
+  <div class="container">
+    <!-- Menu Section -->
+    <div class="menu">
+      <h2>Menu</h2>
+      <div class="category">
+        <h3>Hot Coffees</h3>
+        <div class="item"><span>Espresso</span><span>R30</span><button onclick="addToCart('Espresso', 30)">Add</button></div>
+        <div class="item"><span>Cappuccino</span><span>R35</span><button onclick="addToCart('Cappuccino', 35)">Add</button></div>
+        <div class="item"><span>Latte</span><span>R40</span><button onclick="addToCart('Latte', 40)">Add</button></div>
+        <div class="item"><span>Mocha</span><span>R45</span><button onclick="addToCart('Mocha', 45)">Add</button></div>
+      </div>
+      <div class="category">
+        <h3>Cold Coffees</h3>
+        <div class="item"><span>Cold Brew</span><span>R42</span><button onclick="addToCart('Cold Brew', 42)">Add</button></div>
+        <div class="item"><span>Iced Latte</span><span>R43</span><button onclick="addToCart('Iced Latte', 43)">Add</button></div>
+        <div class="item"><span>Iced Mocha</span><span>R47</span><button onclick="addToCart('Iced Mocha', 47)">Add</button></div>
+      </div>
+      <div class="category">
+        <h3>Frappuccinos</h3>
+        <div class="item"><span>Caramel Frappuccino</span><span>R50</span><button onclick="addToCart('Caramel Frappuccino', 50)">Add</button></div>
+        <div class="item"><span>Mocha Frappuccino</span><span>R52</span><button onclick="addToCart('Mocha Frappuccino', 52)">Add</button></div>
+        <div class="item"><span>Vanilla Frappuccino</span><span>R48</span><button onclick="addToCart('Vanilla Frappuccino', 48)">Add</button></div>
+      </div>
+    </div>
+
+    <!-- Cart Section -->
+    <div class="cart">
+      <h2>Your Cart</h2>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="total" id="total">Total: R0</div>
+    </div>
+
+    <!-- Checkout Section -->
+    <div class="checkout">
+      <h2>Checkout</h2>
+      <form onsubmit="generateReceipt(event)">
+        <div class="item">
+          <label>Name:</label>
+          <input type="text" id="name" required />
+        </div>
+        <div class="item">
+          <label>Email:</label>
+          <input type="email" id="email" required />
+        </div>
+        <div class="item">
+          <label>Payment Method:</label>
+          <select id="payment">
+            <option value="Card">Card</option>
+            <option value="Cash">Cash</option>
+            <option value="Mobile">Mobile Payment</option>
+          </select>
+        </div>
+        <div class="item">
+          <label>Loyalty Member?</label>
+          <select id="loyalty">
+            <option value="no">No</option>
+            <option value="yes">Yes (10% off)</option>
+          </select>
+        </div>
+        <button type="submit">Generate Receipt</button>
+      </form>
+      <div class="receipt" id="receipt"></div>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+
+    function addToCart(item, price) {
+      const existing = cart.find(entry => entry.item === item);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ item, price, quantity: 1 });
+      }
+      updateCart();
+    }
+
+    function removeFromCart(item) {
+      cart = cart.filter(entry => entry.item !== item);
+      updateCart();
+    }
+
+    function updateQuantity(item, newQty) {
+      const entry = cart.find(e => e.item === item);
+      if (entry) {
+        entry.quantity = parseInt(newQty) || 1;
+        updateCart();
+      }
+    }
+
+    function updateCart() {
+      const cartItemsDiv = document.getElementById('cart-items');
+      cartItemsDiv.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((entry) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const itemTotal = entry.price * entry.quantity;
+        total += itemTotal;
+
+        div.innerHTML = `
+          <span>${entry.item}</span>
+          <span>R${entry.price} × 
+            <input type="number" min="1" value="${entry.quantity}" onchange="updateQuantity('${entry.item}', this.value)">
+          </span>
+          <span>R${itemTotal}</span>
+          <button onclick="removeFromCart('${entry.item}')">Remove</button>
+        `;
+        cartItemsDiv.appendChild(div);
+      });
+
+      document.getElementById('total').innerText = `Total: R${total}`;
+    }
+
+    function generateReceipt(event) {
+      event.preventDefault();
+
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const payment = document.getElementById('payment').value;
+      const loyalty = document.getElementById('loyalty').value;
+
+      let subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      let discount = loyalty === 'yes' ? subtotal * 0.10 : 0;
+      let finalTotal = subtotal - discount;
+
+      let receiptHTML = `<h3>Receipt for ${name}</h3>`;
+      receiptHTML += `<p>Email: ${email}<br>Payment Method: ${payment}</p>`;
+      receiptHTML += `<ul>`;
+      cart.forEach(item => {
+        receiptHTML += `<li>${item.item} × ${item.quantity} = R${item.price * item.quantity}</li>`;
+      });
+      receiptHTML += `</ul>`;
+      receiptHTML += `<p><strong>Subtotal:</strong> R${subtotal.toFixed(2)}</p>`;
+      receiptHTML += `<p><strong>Discount:</strong> R${discount.toFixed(2)}</p>`;
+      receiptHTML += `<p><strong>Total Due:</strong> R${finalTotal.toFixed(2)}</p>`;
+      receiptHTML += `<p>Thank you for choosing Coffee Haven! ☕</p>`;
+
+      document.getElementById('receipt').innerHTML = receiptHTML;
+
+      // Optionally clear cart after checkout
+      cart = [];
+      updateCart();
+    }
+  </script>
+</body>
+</html>
